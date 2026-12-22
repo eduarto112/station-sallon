@@ -1,0 +1,287 @@
+:root {
+  color-scheme: dark;
+  --bg: #111318;
+  --surface: #1b1e26;
+  --text: #f2f2f3;
+  --muted: #8a8f9c;
+  --accent: #e8b84b;
+  --danger: #ff7a70;
+  --line: #2a2e38;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  overscroll-behavior: none;
+}
+
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+.app {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  flex: none;
+  padding: calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 10px) 8px
+    calc(env(safe-area-inset-left) + 10px);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.daybar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.daybar h1 {
+  flex: 1;
+  text-align: center;
+  font-size: 1.05rem;
+}
+
+.arrow {
+  min-width: 44px;
+  font-size: 1.8rem;
+  color: var(--accent);
+}
+
+.arrow:disabled {
+  color: var(--muted);
+  opacity: 0.35;
+}
+
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.week button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 52px;
+  padding: 4px 0;
+}
+
+.week .weekday {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.week .daynum {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.week button[aria-current='date'] {
+  background: var(--accent);
+}
+
+.week button[aria-current='date'] span {
+  color: var(--bg);
+}
+
+.enable {
+  width: 100%;
+  margin-top: 8px;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+}
+
+.slots {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  list-style: none;
+  padding: 8px calc(env(safe-area-inset-right) + 10px) calc(env(safe-area-inset-bottom) + 12px)
+    calc(env(safe-area-inset-left) + 10px);
+}
+
+.slots li {
+  margin-bottom: 4px;
+}
+
+.slot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 14px;
+  background: var(--surface);
+  border-left: 4px solid transparent;
+  text-align: left;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.slot.booked {
+  border-left-color: var(--accent);
+}
+
+.slot .time {
+  flex: none;
+  width: 3.2em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.slot .name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  opacity: 0.55;
+}
+
+.slot.booked .name {
+  color: var(--text);
+  font-weight: 700;
+  opacity: 1;
+}
+
+.past {
+  opacity: 0.4;
+}
+
+.backdrop {
+  position: fixed;
+  /* With visualViewport, an inline top and height take over (bottom is then ignored). */
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgb(0 0 0 / 0.6);
+}
+
+.sheet {
+  width: 100%;
+  max-width: 600px;
+  max-height: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 16px)
+    calc(env(safe-area-inset-left) + 16px);
+  background: var(--surface);
+  border-radius: 18px 18px 0 0;
+}
+
+.sheet h2 {
+  font-size: 1.15rem;
+}
+
+.sheet-time {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.sheet label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.sheet input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 1.1rem;
+}
+
+.sheet input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.suggestions button {
+  padding: 0 12px;
+  background: var(--bg);
+  text-align: left;
+}
+
+.error,
+.sheet .danger {
+  color: var(--danger);
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+}
+
+.actions button {
+  flex: 1;
+  min-height: 48px;
+  background: var(--bg);
+}
+
+.actions .primary {
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 700;
+}
