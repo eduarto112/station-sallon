@@ -50,8 +50,9 @@ describe('booking', () => {
     const { book, user } = openApp()
 
     await user.click(slot('10:30'))
-    const dialog = screen.getByRole('dialog', { name: 'Termin i ri' })
-    expect(within(dialog).getByText('10:30')).toBeInTheDocument()
+    const dialog = screen.getByRole('dialog', { name: '10:30' })
+    expect(within(dialog).getByRole('heading', { name: '10:30' })).toBeInTheDocument()
+    expect(within(dialog).queryByText('Termin i ri')).not.toBeInTheDocument()
     expect(within(dialog).getByRole('button', { name: 'Anulo' })).toBeInTheDocument()
     await user.type(within(dialog).getByRole('textbox', { name: 'Emri i klientit' }), 'Eduarto')
     await user.click(within(dialog).getByRole('button', { name: 'Ruaj' }))

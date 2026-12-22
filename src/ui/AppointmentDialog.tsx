@@ -94,8 +94,16 @@ export default function AppointmentDialog({ slot, appointment, loadNames, onSave
   return (
     <div className="backdrop" ref={backdrop}>
       <form className="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" onSubmit={submit}>
-        <h2 id="sheet-title">{appointment ? texts.editAppointment : texts.newAppointment}</h2>
-        <p className="sheet-time">{slot}</p>
+        {appointment ? (
+          <>
+            <h2 id="sheet-title">{texts.editAppointment}</h2>
+            <p className="sheet-time">{slot}</p>
+          </>
+        ) : (
+          <h2 id="sheet-title" className="sheet-time">
+            {slot}
+          </h2>
+        )}
         {confirming ? (
           <>
             <p>{texts.confirmDelete}</p>

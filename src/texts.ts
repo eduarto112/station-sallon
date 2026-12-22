@@ -23,7 +23,6 @@ export const texts = {
   previousDay: 'Dita e mëparshme',
   nextDay: 'Dita tjetër',
   freeSlot: 'I lirë',
-  newAppointment: 'Termin i ri',
   editAppointment: 'Ndrysho terminin',
   customerName: 'Emri i klientit',
   save: 'Ruaj',
