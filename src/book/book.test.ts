@@ -154,4 +154,27 @@ describe('appointment book', () => {
     expect((await reopened.appointmentsOn('2026-12-22')).map((a) => a.name)).toEqual(['Arben'])
     expect(await reopened.customerNames()).toEqual(['Arben'])
   })
+
+  it('books several slots under one name, returned in slot order', async () => {
+    const book = freshBook()
+
+    const booked = await book.bookSlots('2026-12-22', ['10:00', '10:30'], '  Eduarto ')
+
+    expect(booked).toEqual([
+      { id: expect.any(Number), date: '2026-12-22', slot: '10:00', name: 'Eduarto' },
+      { id: expect.any(Number), date: '2026-12-22', slot: '10:30', name: 'Eduarto' },
+    ])
+    expect(await book.appointmentsOn('2026-12-22')).toEqual(booked)
+    expect(await book.customerNames()).toEqual(['Eduarto'])
+  })
+
+  it('books none of the slots when one of them is taken', async () => {
+    const book = freshBook()
+    await book.book('2026-12-22', '10:30', 'Arben')
+
+    await expect(book.bookSlots('2026-12-22', ['10:00', '10:30'], 'Besnik')).rejects.toThrow(SlotTakenError)
+
+    expect((await book.appointmentsOn('2026-12-22')).map((a) => [a.slot, a.name])).toEqual([['10:30', 'Arben']])
+    expect(await book.customerNames()).toEqual(['Arben'])
+  })
 })

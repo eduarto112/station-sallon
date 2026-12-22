@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { EmptyNameError, SlotTakenError } from '../book/book'
-import { suggestNames } from '../schedule/schedule'
+import { SLOTS, suggestNames } from '../schedule/schedule'
 import { texts } from '../texts'
 import type { Appointment, Slot } from '../types'
 
@@ -10,13 +10,16 @@ type Props = {
   /** The appointment in this slot when the sheet was opened; absent for a new one. */
   appointment?: Appointment
   loadNames(): Promise<string[]>
-  onSave(name: string): Promise<void>
+  /** `count` is the number of slots to book; it only matters for a new appointment. */
+  onSave(name: string, count: number): Promise<void>
   onDelete(): Promise<void>
   onClose(): void
 }
 
 export default function AppointmentDialog({ slot, appointment, loadNames, onSave, onDelete, onClose }: Props) {
   const [name, setName] = useState(appointment?.name ?? '')
+  const [count, setCount] = useState('1')
+  const maxCount = SLOTS.length - SLOTS.indexOf(slot)
   const [error, setError] = useState<string | null>(null)
   const [names, setNames] = useState<string[]>([])
   const [confirming, setConfirming] = useState(false)
@@ -34,13 +37,19 @@ export default function AppointmentDialog({ slot, appointment, loadNames, onSave
   async function submit(event: FormEvent) {
     event.preventDefault()
     try {
-      await onSave(name)
+      await onSave(name, clampedCount())
       onClose()
     } catch (e) {
       if (e instanceof EmptyNameError) setError(texts.emptyName)
       else if (e instanceof SlotTakenError) setError(texts.slotTaken)
       else fail(e)
     }
+  }
+
+  /** The typed count, within 1 and the slots left; anything that is not a whole number from 1 is 1. */
+  function clampedCount() {
+    const typed = Number(count)
+    return Number.isInteger(typed) && typed >= 1 ? Math.min(typed, maxCount) : 1
   }
 
   function fail(e: unknown) {
@@ -93,7 +102,7 @@ export default function AppointmentDialog({ slot, appointment, loadNames, onSave
 
   return (
     <div className="backdrop" ref={backdrop}>
-      <form className="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" onSubmit={submit}>
+      <form className="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" noValidate onSubmit={submit}>
         {appointment ? (
           <>
             <h2 id="sheet-title">{texts.editAppointment}</h2>
@@ -137,6 +146,20 @@ export default function AppointmentDialog({ slot, appointment, loadNames, onSave
                   </button>
                 ))}
               </div>
+            )}
+            {!appointment && (
+              <label className="count">
+                {texts.slotCount}
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={maxCount}
+                  step={1}
+                  value={count}
+                  onChange={(e) => setCount(e.target.value)}
+                />
+              </label>
             )}
             {alert}
             {appointment && (

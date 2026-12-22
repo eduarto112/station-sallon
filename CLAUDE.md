@@ -19,7 +19,8 @@ A calendar PWA for one barber, used on one iPhone. All data stays on the device.
 
 - **Language:** all interface text is Albanian, kept in one file (`src/texts.ts`). The one exception is the notification text, which starts with the English word `Next:`.
 - **Slots:** 30 minutes each, 08:00 to 24:00 (first slot 08:00, last slot 23:30 — 32 slots), all 7 days, 24-hour format, week starts Monday.
-- **Appointment:** a customer name on one date + one slot. Nothing else (no phone, note, service, price, length). A longer job is two appointments.
+- **Appointment:** a customer name on one date + one slot. Nothing else (no phone, note, service, price, length). A longer job is several appointments, one per slot.
+- **Slot count on booking:** the booking sheet (not the edit sheet) has a number field `Numri i orareve`, default 1, minimum 1, maximum = the slots left from the selected one until 24:00. Saving with N books N consecutive slots, starting at the selected one, each as its own appointment with the same name. All or nothing: if any of those slots is taken, nothing is booked and `Ky orar është i zënë.` is shown. Afterwards each slot is renamed or deleted on its own.
 - **No double booking:** one appointment per slot; a second booking for the same slot is refused.
 - **Main view:** the day view is the home screen: the list of slots. Tap an empty slot to book; tap a booked slot to change the name or delete (with confirmation). No moving, no drag and drop. A week strip on top jumps between days; arrows/swipe change the day. No month grid.
 - **Week strip:** 7 day buttons starting at today (agreed with the owner; it is not a Monday-to-Sunday row). Beyond those, it shows the 7-day block that holds the selected day, blocks counted from today.

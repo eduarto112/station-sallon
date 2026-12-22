@@ -10,6 +10,8 @@ export type Book = {
   appointmentsOn(date: DateKey): Promise<Appointment[]>
   /** Books a slot. Trims the name. Throws EmptyNameError for a blank name, SlotTakenError if the slot already has an appointment. Remembers the customer name. */
   book(date: DateKey, slot: Slot, name: string): Promise<Appointment>
+  /** Books every slot under one name, all or nothing, with the same rules as `book`. Returns the appointments in the order of `slots`. */
+  bookSlots(date: DateKey, slots: Slot[], name: string): Promise<Appointment[]>
   /** Changes the name of an appointment (same trim/blank rule). Remembers the new customer name. */
   rename(id: number, name: string): Promise<void>
   remove(id: number): Promise<void>
@@ -49,21 +51,25 @@ export function createBook(dbName = 'station-sallon'): Book {
   /** One transaction over both tables: all of it happens, or none of it. */
   const write = <T>(work: () => Promise<T>) => db.transaction('rw', db.appointments, db.customers, work)
 
-  return {
+  const book: Book = {
     appointmentsOn(date) {
       return db.appointments.where('date').equals(date).sortBy('slot')
     },
     async book(date, slot, name) {
+      const [booked] = await book.bookSlots(date, [slot], name)
+      return booked
+    },
+    async bookSlots(date, slots, name) {
       name = cleanName(name)
-      const id = await write(async () => {
-        const added = await db.appointments.add({ date, slot, name })
+      return write(async () => {
+        const booked: Appointment[] = []
+        for (const slot of slots) booked.push({ id: await db.appointments.add({ date, slot, name }), date, slot, name })
         await remember(name)
-        return added
+        return booked
       }).catch((error: unknown) => {
         if (error instanceof Dexie.DexieError && error.name === 'ConstraintError') throw new SlotTakenError()
         throw error
       })
-      return { id, date, slot, name }
     },
     async rename(id, name) {
       const newName = cleanName(name)
@@ -82,4 +88,5 @@ export function createBook(dbName = 'station-sallon'): Book {
       return (await db.customers.toArray()).map((customer) => customer.name)
     },
   }
+  return book
 }

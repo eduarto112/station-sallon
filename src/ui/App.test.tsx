@@ -90,6 +90,81 @@ describe('booking', () => {
   })
 })
 
+const slotCount = () => screen.getByRole('spinbutton', { name: 'Numri i orareve' })
+
+/** Opens a free slot, types the name, replaces the slot count and saves. */
+async function bookWithCount(user: ReturnType<typeof userEvent.setup>, time: string, name: string, count: string) {
+  await user.click(slot(time))
+  await user.type(screen.getByRole('textbox'), name)
+  await user.clear(slotCount())
+  if (count) await user.type(slotCount(), count)
+  await user.click(screen.getByRole('button', { name: 'Ruaj' }))
+}
+
+describe('slot count on booking', () => {
+  it('books that many consecutive slots from the selected one', async () => {
+    const { user } = openApp()
+
+    await bookWithCount(user, '10:00', 'Eduarto', '3')
+
+    await vi.waitFor(() => expect(slot('10:00')).toHaveTextContent(/^10:00\s*Eduarto$/))
+    expect(slot('10:30')).toHaveTextContent(/^10:30\s*Eduarto$/)
+    expect(slot('11:00')).toHaveTextContent(/^11:00\s*Eduarto$/)
+    expect(slot('11:30')).toHaveTextContent(/^11:30\s*I lirë$/)
+  })
+
+  it('starts at 1 and allows at most the slots left in the day', async () => {
+    const { user } = openApp()
+
+    await user.click(slot('23:00'))
+
+    expect(slotCount()).toHaveValue(1)
+    expect(slotCount()).toHaveAttribute('min', '1')
+    expect(slotCount()).toHaveAttribute('max', '2')
+  })
+
+  it('books no further than the last slot of the day', async () => {
+    const { book, user } = openApp()
+
+    await bookWithCount(user, '23:00', 'Eduarto', '5')
+
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect((await book.appointmentsOn('2026-12-22')).map((a) => a.slot)).toEqual(['23:00', '23:30'])
+  })
+
+  it.each(['', '0', '-2', '2.5'])('books one slot when the count is "%s"', async (count) => {
+    const { book, user } = openApp()
+
+    await bookWithCount(user, '10:00', 'Eduarto', count)
+
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect((await book.appointmentsOn('2026-12-22')).map((a) => a.slot)).toEqual(['10:00'])
+  })
+
+  it('books nothing when one of the slots is taken', async () => {
+    const book = newBook()
+    await book.book('2026-12-22', '10:30', 'Arben')
+    const { user } = openApp({ book })
+    await screen.findByText('Arben')
+
+    await bookWithCount(user, '10:00', 'Eduarto', '2')
+
+    expect(await screen.findByText('Ky orar është i zënë.')).toBeInTheDocument()
+    expect((await book.appointmentsOn('2026-12-22')).map((a) => [a.slot, a.name])).toEqual([['10:30', 'Arben']])
+  })
+
+  it('is not offered when editing an appointment', async () => {
+    const book = newBook()
+    await book.book('2026-12-22', '09:00', 'Eduarto')
+    const { user } = openApp({ book })
+    await screen.findByText('Eduarto')
+
+    await user.click(slot('09:00'))
+
+    expect(screen.queryByRole('spinbutton', { name: 'Numri i orareve' })).not.toBeInTheDocument()
+  })
+})
+
 describe('autocomplete', () => {
   async function bookWithCustomers(names: string[]) {
     const book = newBook()
@@ -457,7 +532,7 @@ describe('database errors', () => {
   })
 
   it('says so when a booking cannot be saved, and keeps the sheet', async () => {
-    const { user } = openApp({ book: { ...newBook(), book: failure } })
+    const { user } = openApp({ book: { ...newBook(), bookSlots: failure } })
 
     await user.click(slot('10:30'))
     await user.type(screen.getByRole('textbox'), 'Eduarto')

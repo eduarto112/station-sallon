@@ -137,12 +137,15 @@ export default function App({ book, notifier, now }: AppProps) {
     changed()
   }
 
-  async function save(name: string, { date, slot, appointment }: Sheet) {
+  async function save(name: string, count: number, { date, slot, appointment }: Sheet) {
     try {
       // The slot can finish while the sheet is open; then nothing is written.
       if (hasSlotEnded(date, slot, now())) return
       if (appointment) await book.rename(appointment.id, name)
-      else await book.book(date, slot, name)
+      else {
+        const first = SLOTS.indexOf(slot)
+        await book.bookSlots(date, SLOTS.slice(first, first + count), name)
+      }
     } finally {
       changed()
     }
@@ -207,7 +210,7 @@ export default function App({ book, notifier, now }: AppProps) {
           slot={openSheet.slot}
           appointment={openSheet.appointment}
           loadNames={() => book.customerNames()}
-          onSave={(name) => save(name, openSheet)}
+          onSave={(name, count) => save(name, count, openSheet)}
           onDelete={() => remove(openSheet)}
           onClose={() => {
             // Before the sheet unmounts, so that focus does not fall back to the page.

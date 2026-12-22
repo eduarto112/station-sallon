@@ -25,6 +25,7 @@ export const texts = {
   freeSlot: 'I lirë',
   editAppointment: 'Ndrysho terminin',
   customerName: 'Emri i klientit',
+  slotCount: 'Numri i orareve',
   save: 'Ruaj',
   cancel: 'Anulo',
   delete: 'Fshi',

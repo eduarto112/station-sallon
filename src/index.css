@@ -247,6 +247,19 @@ button:disabled {
   font-size: 1.1rem;
 }
 
+.sheet label.count {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sheet .count input {
+  flex: none;
+  width: 5em;
+  text-align: center;
+}
+
 .sheet input:focus {
   outline: 2px solid var(--accent);
   outline-offset: -1px;
