@@ -4,6 +4,7 @@ import {
   hasSlotEnded,
   hasSlotStarted,
   nextAppointment,
+  remainingToday,
   notificationText,
   SLOTS,
   suggestNames,
@@ -170,5 +171,41 @@ describe('hasSlotEnded', () => {
   test('is true for past dates and false for future ones', () => {
     expect(hasSlotEnded('2026-12-21', '23:30', at(22, 7, 0))).toBe(true)
     expect(hasSlotEnded('2026-12-23', '08:00', at(22, 23, 59))).toBe(false)
+  })
+})
+
+describe('remainingToday', () => {
+  const noon = new Date(2026, 11, 22, 12, 0)
+
+  test('counts today\'s appointments that have not started', () => {
+    const appointments = [
+      { id: 1, date: '2026-12-22', slot: '09:00', name: 'Ilir' },
+      { id: 2, date: '2026-12-22', slot: '12:00', name: 'Besa' },
+      { id: 3, date: '2026-12-22', slot: '14:30', name: 'Eduarto' },
+      { id: 4, date: '2026-12-22', slot: '16:00', name: 'Arben' },
+      { id: 5, date: '2026-12-23', slot: '09:00', name: 'Nesër' },
+    ]
+    expect(remainingToday(appointments, noon)).toBe(2)
+  })
+
+  test('counts one customer booked on consecutive slots once', () => {
+    const appointments = [
+      { id: 1, date: '2026-12-22', slot: '14:00', name: 'Eduarto' },
+      { id: 2, date: '2026-12-22', slot: '14:30', name: 'Eduarto' },
+      { id: 3, date: '2026-12-22', slot: '15:00', name: 'Eduarto' },
+      { id: 4, date: '2026-12-22', slot: '15:30', name: 'Arben' },
+      { id: 5, date: '2026-12-22', slot: '17:00', name: 'Eduarto' },
+    ]
+    expect(remainingToday(appointments, noon)).toBe(3)
+  })
+
+  test('does not count the rest of a block that is already under way', () => {
+    const appointments = [
+      { id: 1, date: '2026-12-22', slot: '11:30', name: 'Eduarto' },
+      { id: 2, date: '2026-12-22', slot: '12:00', name: 'Eduarto' },
+      { id: 3, date: '2026-12-22', slot: '12:30', name: 'Eduarto' },
+      { id: 4, date: '2026-12-22', slot: '13:00', name: 'Arben' },
+    ]
+    expect(remainingToday(appointments, noon)).toBe(1)
   })
 })

@@ -11,12 +11,14 @@ const newBook = (): Book => createBook(`app-test-${++databases}`)
 
 function fakeNotifier(permission: ReturnType<Notifier['permission']> = 'granted') {
   const shown: (string | null)[] = []
+  const badges: number[] = []
   const notifier: Notifier = {
     permission: () => permission,
     requestPermission: async () => permission,
     show: async (text) => void shown.push(text),
+    badge: async (count) => void badges.push(count),
   }
-  return { notifier, shown }
+  return { notifier, shown, badges }
 }
 
 /** Tuesday 22 December 2026, local time. */
@@ -326,6 +328,22 @@ describe('notification', () => {
     return book
   }
 
+  it("puts the number of appointments still to come today on the icon badge", async () => {
+    const book = await bookWithTomorrow()
+    await book.book('2026-12-22', '09:00', 'Ilir')
+    await book.book('2026-12-22', '14:30', 'Eduarto')
+    await book.book('2026-12-22', '16:00', 'Arben')
+    const { notifier, badges } = fakeNotifier()
+    const { user } = openApp({ book, notifier, now: at(10) })
+
+    await vi.waitFor(() => expect(badges.at(-1)).toBe(2))
+
+    await user.click(slot('16:00'))
+    await user.click(screen.getByRole('button', { name: 'Fshi' }))
+    await user.click(screen.getByRole('button', { name: 'Po, fshije' }))
+    await vi.waitFor(() => expect(badges.at(-1)).toBe(1))
+  })
+
   it("announces today's next appointment on open", async () => {
     const book = await bookWithTomorrow()
     await book.book('2026-12-22', '14:30', 'Eduarto')
@@ -390,6 +408,7 @@ describe('notification permission', () => {
       show: async (text) => {
         if (permission === 'granted') shown.push(text)
       },
+      badge: async () => {},
     }
     const { user } = openApp({ book, notifier, now: at(10) })
     await screen.findByText('Eduarto')

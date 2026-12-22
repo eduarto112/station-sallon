@@ -9,6 +9,8 @@ export type Notifier = {
   requestPermission(): Promise<NotificationPermission | 'unsupported'>
   /** Shows `text` as the single app notification, or removes it when `text` is null. */
   show(text: string | null): Promise<void>
+  /** Puts `count` on the home-screen icon, or removes the badge when it is 0. */
+  badge(count: number): Promise<void>
 }
 
 const TAG = 'next-appointment'
@@ -57,6 +59,17 @@ export const browserNotifier: Notifier = {
         tag: TAG,
         icon: './icon-192.png',
       })
+    } catch (error) {
+      console.warn(error)
+    }
+  },
+
+  async badge(count) {
+    try {
+      // iOS shows the badge only for an installed app with notification permission.
+      if (!('setAppBadge' in navigator)) return
+      if (count > 0) await navigator.setAppBadge(count)
+      else await navigator.clearAppBadge()
     } catch (error) {
       console.warn(error)
     }

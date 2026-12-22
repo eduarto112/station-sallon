@@ -36,6 +36,20 @@ export function nextAppointment(appointments: Appointment[], now: Date): Appoint
   return firstNotStarted(addDays(today, 1))
 }
 
+/**
+ * The number for the icon badge: today's appointments that have not started.
+ * One customer on consecutive slots is one appointment, counted by its first slot.
+ */
+export function remainingToday(appointments: Appointment[], now: Date): number {
+  const today = toDateKey(now)
+  const nameAt = new Map(appointments.filter((a) => a.date === today).map((a) => [a.slot, a.name]))
+  return SLOTS.filter((slot, i) => {
+    const name = nameAt.get(slot)
+    const continuesBlock = i > 0 && nameAt.get(SLOTS[i - 1]) === name
+    return name !== undefined && !continuesBlock && !hasSlotStarted(today, slot, now)
+  }).length
+}
+
 export function notificationText(appointment: Appointment, now: Date): string {
   const day = appointment.date === toDateKey(now) ? '' : `${texts.notificationTomorrow} `
   return `Next: ${appointment.name}, ${day}${appointment.slot}`

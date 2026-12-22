@@ -32,6 +32,7 @@ A calendar PWA for one barber, used on one iPhone. All data stays on the device.
   - Text: `Next: Eduarto, 14:30`, or `Next: Eduarto, nesër 09:00` for tomorrow.
   - "Still to come" means the slot has not started yet.
   - Works on iPhone only after Add to Home Screen + permission. Must go through `ServiceWorkerRegistration.showNotification`. Real-device test is done by the owner.
+- **Icon badge:** updated together with the notification (and every minute while open): the number of today's appointments that have not started; no badge at 0. One customer on consecutive slots counts once, by the first slot. Goes through `navigator.setAppBadge` in the notifier adapter.
 - **Name and look:** app name `Station Sallon`, short name `Station`, scissors icon, dark theme, phone-first layout.
 
 ## Code layout

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { TouchEvent } from 'react'
 import type { Book } from '../book/book'
 import type { Notifier } from '../notify/notifier'
-import { addDays, hasSlotEnded, nextAppointment, notificationText, SLOTS, toDateKey } from '../schedule/schedule'
+import { addDays, hasSlotEnded, nextAppointment, notificationText, remainingToday, SLOTS, toDateKey } from '../schedule/schedule'
 import { texts } from '../texts'
 import type { Appointment, DateKey, Slot } from '../types'
 import AppointmentDialog from './AppointmentDialog'
@@ -41,6 +41,8 @@ export default function App({ book, notifier, now }: AppProps) {
           ...(await book.appointmentsOn(date)),
           ...(await book.appointmentsOn(addDays(date, 1))),
         ]
+        // The badge is silent, so it is refreshed every time, also from the minute timer.
+        await notifier.badge(remainingToday(upcoming, current))
         const next = nextAppointment(upcoming, current)
         const text = next && notificationText(next, current)
         if (onlyIfChanged && text === lastText.current) return
