@@ -5,6 +5,12 @@ import { browserNotifier } from './notify/notifier'
 import App from './ui/App'
 import './index.css'
 
+// Asks the browser not to delete the data when the phone runs low on storage.
+// Safari grants it to an installed home-screen app; a refusal changes nothing else.
+navigator.storage
+  ?.persist?.()
+  .catch((error: unknown) => console.warn(error))
+
 const book = createBook()
 const now = () => new Date()
 
